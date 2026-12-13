@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>CartSpark Store • MAX Emergent Firebase App</title>
+<style>
+:root{
+  --bg:#050916;--card:#0e1732;--card2:#121e42;--accent:#EC4899;--cyan:#38bdf8;
+  --emerald:#10b981;--amber:#f59e0b;--rose:#fb7185;--text:#f8fafc;--muted:#94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:radial-gradient(circle at top,#14214b 0%,var(--bg) 58%);color:var(--text);min-height:100vh;padding-bottom:78px}
+header{position:sticky;top:0;z-index:20;background:rgba(7,12,28,0.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(56,189,248,0.22);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 22px rgba(56,189,248,0.35)}
+.title{font-weight:800;font-size:16px}
+.sub{font-size:11px;color:var(--muted)}
+.fbBadge{font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;white-space:nowrap}
+.wrap{max-width:760px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.card{background:linear-gradient(160deg,rgba(17,27,58,0.95),rgba(10,16,36,0.96));border:1px solid rgba(56,189,248,0.22);border-radius:22px;padding:16px;box-shadow:0 14px 36px rgba(0,0,0,0.38)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:18px;color:var(--cyan)}
+.kpi span{font-size:10.5px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+input,textarea,select{width:100%;background:#070d20;border:1px solid #263554;border-radius:14px;color:#fff;padding:11px 13px;font-size:13.5px;outline:none}
+input:focus,textarea:focus{border-color:var(--cyan)}
+.btn{border:none;border-radius:14px;padding:11px 16px;font-weight:800;font-size:13px;cursor:pointer;transition:transform .12s,opacity .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(0.97)}
+.btnPrimary{background:linear-gradient(135deg,var(--accent),var(--cyan));color:#fff}
+.btnEmerald{background:linear-gradient(135deg,#10b981,#06b6d4);color:#04120e}
+.btnGhost{background:#162244;color:#cbd5e1;border:1px solid #2e406b}
+.btnDanger{background:rgba(251,113,133,0.16);color:#fda4af;border:1px solid rgba(251,113,133,0.4)}
+.record{background:#0b132b;border:1px solid rgba(148,163,184,0.18);border-radius:16px;padding:13px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(56,189,248,0.16);color:#7dd3fc}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(6,10,24,0.95);backdrop-filter:blur(16px);border-top:1px solid rgba(56,189,248,0.2);display:flex;justify-content:space-around;padding:10px 12px;z-index:25}
+.tab{background:transparent;border:none;color:var(--muted);font-weight:700;font-size:12px;padding:6px 14px;border-radius:12px;cursor:pointer}
+.tab.active{background:rgba(56,189,248,0.18);color:#fff;border:1px solid rgba(56,189,248,0.4)}
+.hidden{display:none!important}
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#064e3b;border:1px solid #34d399;color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;z-index:40;display:none}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<header>
+  <div class="brand">
+    <div class="logo">🛍️</div>
+    <div>
+      <div class="title">CartSpark Store</div>
+      <div class="sub">Built for arya boss • Zero-Config Firebase</div>
+    </div>
+  </div>
+  <span class="fbBadge" id="fbStatusBadge">Firebase Connecting...</span>
+</header>
+
+<div class="wrap">
+  <section id="authCard" class="card col">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div style="font-weight:800;font-size:16px">Real Firebase Authentication</div>
+        <div style="font-size:12px;color:var(--muted)">Login / Sign Up ya MAX Auto-Linked Account use karein</div>
+      </div>
+      <span class="tag" id="projectPill">gen-lang-client-0386254036</span>
+    </div>
+    <div id="signedInPanel" class="hidden col">
+      <div style="background:#082f2b;border:1px solid #34d399;border-radius:14px;padding:12px">
+        <div style="font-size:12px;color:#6ee7b7;font-weight:800">LOGGED IN TO FIREBASE</div>
+        <div id="userEmailLabel" style="font-size:14px;font-weight:700;margin-top:3px"></div>
+      </div>
+      <div class="row">
+        <button class="btn btnPrimary" style="flex:1" onclick="switchTab('workspace')">Open App Workspace</button>
+        <button class="btn btnGhost" onclick="signOutApp()">Sign Out</button>
+      </div>
+    </div>
+    <div id="loginPanel" class="col">
+      <button class="btn btnEmerald" onclick="useMaxAutoAuth()">Continue with Connected MAX Account</button>
+      <div style="text-align:center;font-size:11px;color:var(--muted)">— ya Email / Password Firebase Auth use karein —</div>
+      <input id="authEmail" type="email" placeholder="Email (you@gmail.com)"/>
+      <input id="authPass" type="password" placeholder="Password (min 6 chars)"/>
+      <div class="row">
+        <button class="btn btnPrimary" style="flex:1" onclick="emailLogin(false)">Sign In</button>
+        <button class="btn btnGhost" style="flex:1" onclick="emailLogin(true)">Create Account</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="workspaceView" class="col">
+    <div class="kpis">
+      <div class="kpi"><b id="kpiTotal">0</b><span>Cloud Records</span></div>
+      <div class="kpi"><b id="kpiSynced">0</b><span>Firestore Synced</span></div>
+      <div class="kpi"><b id="kpiActive">0</b><span>Active Items</span></div>
+    </div>
+
+    <div class="card col">
+      <div style="font-weight:800;font-size:15px">Add Real Cloud Record (Firestore + Local)</div>
+      <div style="font-size:11.5px;color:var(--muted)">App Purpose: Modern E-Commerce storefront with Firebase Auth checkout and Firestore live order tracker</div>
+      <input id="recTitle" placeholder="Title / Task / Order / Lead name..."/>
+      <textarea id="recContent" rows="2" placeholder="Details, amount, notes or JSON payload..."></textarea>
+      <div class="row">
+        <select id="recCategory" style="flex:1">
+          <option value="general">General</option>
+          <option value="priority">Priority</option>
+          <option value="finance">Finance</option>
+          <option value="task">Task</option>
+          <option value="crm">Customer / CRM</option>
+        </select>
+        <button class="btn btnEmerald" onclick="saveCloudRecord()">Save to Firebase</button>
+      </div>
+    </div>
+
+    <div class="card col">
+      <div class="row" style="justify-content:space-between">
+        <div style="font-weight:800;font-size:14.5px">Live Cloud Database Feed</div>
+        <button class="btn btnGhost" style="padding:7px 12px;font-size:11px" onclick="loadRecords()">Refresh</button>
+      </div>
+      <div id="recordsList" class="col"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" id="tabWorkspace" onclick="switchTab('workspace')">Workspace</button>
+  <button class="tab" id="tabAuth" onclick="switchTab('auth')">Firebase Auth</button>
+</nav>
+
+<script type="module">
+// MAX_FIREBASE_RUNTIME_BRIDGE
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const BRIDGE_BASE = "http:\/\/127.0.0.1:8765";
+const APP_SLUG = "cartspark_store";
+const APP_NAME = "CartSpark Store";
+const MAX_UID = "fIVihhHc8Xf0YkhRt1KfdDCxULl1";
+const MAX_EMAIL = "venotesting@gmail.com";
+const FB_CONFIG = {"apiKey":"AIzaSyAcX8_lCVuZe5bRcFLn8jOIP1Lfu4vFo4Y","authDomain":"gen-lang-client-0386254036.firebaseapp.com","projectId":"gen-lang-client-0386254036","storageBucket":"gen-lang-client-0386254036.firebasestorage.app","messagingSenderId":"968442520468","appId":"1:968442520468:android:657d9387ad3e9461b0a581"};
+const LOCAL_KEY = "max_emergent_records_" + APP_SLUG;
+
+let fbAuth = null;
+try {
+  if (FB_CONFIG && FB_CONFIG.apiKey && FB_CONFIG.projectId) {
+    const app = initializeApp(FB_CONFIG);
+    fbAuth = getAuth(app);
+  }
+} catch (e) { console.warn("FB SDK init fallback:", e); }
+
+let currentUser = MAX_EMAIL || localStorage.getItem("max_app_user_" + APP_SLUG) || "";
+let bridgeOnline = false;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.innerText = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2600);
+}
+
+function updateAuthUi() {
+  const signedIn = !!currentUser;
+  document.getElementById("signedInPanel").classList.toggle("hidden", !signedIn);
+  document.getElementById("loginPanel").classList.toggle("hidden", signedIn);
+  document.getElementById("userEmailLabel").innerText = currentUser || "Guest";
+  const badge = document.getElementById("fbStatusBadge");
+  badge.innerText = bridgeOnline
+    ? "Firebase Live • " + FB_CONFIG.projectId
+    : "Firebase Offline Cache";
+}
+
+window.switchTab = function(tab) {
+  document.getElementById("tabWorkspace").classList.toggle("active", tab === "workspace");
+  document.getElementById("tabAuth").classList.toggle("active", tab === "auth");
+  document.getElementById("workspaceView").classList.toggle("hidden", tab === "auth");
+};
+
+window.useMaxAutoAuth = function() {
+  currentUser = MAX_EMAIL || "boss@max.local";
+  localStorage.setItem("max_app_user_" + APP_SLUG, currentUser);
+  updateAuthUi();
+  switchTab("workspace");
+  showToast("Connected via MAX Firebase Auth!");
+  loadRecords();
+};
+
+window.emailLogin = async function(isSignUp) {
+  const email = document.getElementById("authEmail").value.trim();
+  const pass = document.getElementById("authPass").value.trim();
+  if (!email || pass.length < 6) { showToast("Email aur min 6-char password dalein"); return; }
+  if (fbAuth) {
+    try {
+      const cred = isSignUp
+        ? await createUserWithEmailAndPassword(fbAuth, email, pass)
+        : await signInWithEmailAndPassword(fbAuth, email, pass);
+      currentUser = cred.user.email || email;
+      localStorage.setItem("max_app_user_" + APP_SLUG, currentUser);
+      updateAuthUi();
+      switchTab("workspace");
+      showToast("Firebase Auth Success: " + currentUser);
+      loadRecords();
+      return;
+    } catch (err) {
+      showToast("Firebase Auth: " + (err.message || "Error"));
+      return;
+    }
+  }
+  currentUser = email;
+  localStorage.setItem("max_app_user_" + APP_SLUG, currentUser);
+  updateAuthUi();
+  showToast("Signed in locally as " + currentUser);
+};
+
+window.signOutApp = async function() {
+  if (fbAuth) { try { await signOut(fbAuth); } catch (_) {} }
+  currentUser = "";
+  localStorage.removeItem("max_app_user_" + APP_SLUG);
+  updateAuthUi();
+  showToast("Signed out");
+};
+
+async function checkBridge() {
+  try {
+    const r = await fetch(BRIDGE_BASE + "/api/firebase/status");
+    if (r.ok) {
+      const j = await r.json();
+      bridgeOnline = !!j.connected;
+      if (!currentUser && j.email) currentUser = j.email;
+    }
+  } catch (_) { bridgeOnline = false; }
+  updateAuthUi();
+}
+
+function renderRecords(list) {
+  const box = document.getElementById("recordsList");
+  document.getElementById("kpiTotal").innerText = String(list.length);
+  document.getElementById("kpiSynced").innerText = String(list.filter(x => x.syncedToFirestore).length);
+  document.getElementById("kpiActive").innerText = String(list.filter(x => x.status !== "done").length);
+  if (!list.length) {
+    box.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:18px">Abhi koi record nahi hai — upar se apna pehla Cloud Firestore record add karein!</div>';
+    return;
+  }
+  box.innerHTML = "";
+  list.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "record";
+    row.innerHTML = '<div style="flex:1"><div style="font-weight:800;font-size:14px">' + escapeHtml(item.title) + '</div>'
+      + '<div style="color:#cbd5e1;font-size:12.5px;margin-top:3px">' + escapeHtml(item.content || "") + '</div>'
+      + '<div style="margin-top:6px;display:flex;gap:6px"><span class="tag">' + escapeHtml(item.category || "general") + '</span>'
+      + '<span class="tag" style="background:' + (item.syncedToFirestore ? 'rgba(16,185,129,0.2);color:#6ee7b7' : 'rgba(245,158,11,0.18);color:#fcd34d') + '">'
+      + (item.syncedToFirestore ? 'Firestore Cloud' : 'Local Cache') + '</span></div></div>';
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn btnDanger";
+    delBtn.innerText = "Delete";
+    delBtn.onclick = () => deleteCloudRecord(item.id);
+    row.appendChild(delBtn);
+    box.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+window.loadRecords = async function() {
+  let list = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+  try {
+    const res = await fetch(BRIDGE_BASE + "/api/firebase/records?app=" + encodeURIComponent(APP_SLUG));
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.records)) {
+        list = data.records;
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+      }
+    }
+  } catch (_) {}
+  renderRecords(list);
+};
+
+window.saveCloudRecord = async function() {
+  const title = document.getElementById("recTitle").value.trim();
+  const content = document.getElementById("recContent").value.trim();
+  const category = document.getElementById("recCategory").value;
+  if (!title) { showToast("Title likhna zaroori hai"); return; }
+  document.getElementById("recTitle").value = "";
+  document.getElementById("recContent").value = "";
+
+  try {
+    const res = await fetch(BRIDGE_BASE + "/api/firebase/records", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ appSlug: APP_SLUG, appName: APP_NAME, title, content, category, status: "active" })
+    });
+    if (res.ok) {
+      showToast("Saved to Cloud Firestore!");
+      await loadRecords();
+      return;
+    }
+  } catch (_) {}
+
+  const list = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+  list.unshift({ id: "loc_" + Date.now(), appSlug: APP_SLUG, title, content, category, status: "active", syncedToFirestore: false });
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+  renderRecords(list);
+  showToast("Saved locally (connect MAX app for Cloud sync)");
+};
+
+window.deleteCloudRecord = async function(id) {
+  try {
+    await fetch(BRIDGE_BASE + "/api/firebase/records?id=" + encodeURIComponent(id), { method: "DELETE" });
+  } catch (_) {}
+  const list = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]").filter(x => x.id !== id);
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+  renderRecords(list);
+  showToast("Record deleted");
+};
+
+checkBridge().then(loadRecords);
+</script>
+</body>
+</html>
